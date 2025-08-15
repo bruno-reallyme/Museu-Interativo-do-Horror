@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Museu Interativo do Horror — Universo Reallyme</title>
+  <meta name="description" content="Um museu de horror, terror e fantasia sombria com sons, ilustrações, quiz leve e micro/nano resenhas. Participe do movimento #MicroResenhaBR e #NanoResenhaBR." />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=IM+Fell+DW+Pica:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg0:#07070b; --bg1:#0e0e16; --bg2:#171724; --ink:#eae6da; --muted:#b9b2a3; --accent:#9b87f5; --crimson:#7f1d1d; --emerald:#2f7d32;
+      --card:linear-gradient(180deg, rgba(24,24,36,.8), rgba(12,12,20,.85));
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0; color:var(--ink); background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(155,135,245,.08), transparent 60%),
+      radial-gradient(900px 500px at 10% 0%, rgba(127,29,29,.08), transparent 65%),
+      var(--bg0);
+      font-family:'IM Fell DW Pica', serif; line-height:1.55; overflow-x:hidden}
+
+    .wrap{max-width:1200px; margin:0 auto; padding:24px 16px 120px}
+    header{position:sticky; top:0; z-index:10; backdrop-filter:blur(6px); background:linear-gradient(180deg, rgba(7,7,11,.9), rgba(7,7,11,.6) 80%, transparent); border-bottom:1px solid #1f1f2b}
+    .hero{padding:18px 0 22px}
+    h1{font-family:'Cinzel', serif; font-size:clamp(28px,4.6vw,56px); margin:0; letter-spacing:.5px; text-shadow:0 0 18px rgba(155,135,245,.25)}
+    .tag{color:var(--muted); font-variant:small-caps; letter-spacing:.14em}
+    .controls{display:flex; flex-wrap:wrap; gap:10px; margin-top:12px}
+    .btn{cursor:pointer; border:1px solid #24243a; background:linear-gradient(180deg, #191927, #10101a); color:var(--ink); padding:10px 14px; border-radius:14px; font-family:'Cinzel', serif; font-size:14px; transition:.2s transform,.2s box-shadow}
+    .btn:hover{transform:translateY(-1px); box-shadow:0 10px 20px rgba(0,0,0,.35), 0 0 16px rgba(155,135,245,.25)}
+    .btn.ghost{background:transparent}
+    .search{flex:1; min-width:220px; display:flex; align-items:center; gap:8px; border:1px solid #23233a; border-radius:14px; padding:6px 10px; background:#11111b}
+    .search input{flex:1; background:transparent; border:0; outline:0; color:var(--ink); font-size:16px}
+
+    .grid{display:grid; gap:18px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin-top:22px}
+    .card{position:relative; padding:16px; border-radius:18px; background:var(--card); border:1px solid #1f1f2c; box-shadow:inset 0 0 0 1px rgba(255,255,255,.03)}
+    .card h3{font-family:'Cinzel', serif; margin:0 0 8px}
+    .small{color:var(--muted); font-size:.95rem}
+    .tagpill{display:inline-block; padding:2px 8px; border:1px solid #2a2a3a; border-radius:999px; font-size:12px; margin-right:6px; color:#cfcbdc}
+
+    .scene{position:relative; border:1px solid #24243a; border-radius:20px; overflow:hidden; min-height:240px; margin-top:18px; background:
+      radial-gradient(900px 400px at 80% 0%, rgba(155,135,245,.1), transparent 70%),
+      linear-gradient(180deg, rgba(14,14,22,.7), rgba(8,8,14,.85));}
+    .moon{position:absolute; right:10%; top:8%; width:120px; height:120px; background:radial-gradient(circle, #efe8d6 0%, #bdb6a6 60%, rgba(0,0,0,0) 70%); border-radius:50%}
+    .raven,.skull,.candle{position:absolute; filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+    .raven{left:8%; top:16%; width:120px; opacity:.95; animation:float 6s ease-in-out infinite}
+    .raven2{left:24%; top:8%; transform:scale(.9) rotate(-6deg); animation-delay:1.2s}
+    .skull{right:12%; bottom:20%; width:90px}
+    .candle{right:3%; bottom:10%; width:60px}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+    .meter{height:10px; background:#131320; border-radius:999px; overflow:hidden; border:1px solid #2a2a3a; margin-top:10px}
+    .meter>div{height:100%; width:0%; background:linear-gradient(90deg, #9b87f5, #7f1d1d); transition:width .5s ease}
+
+    /* Tabela de obras */
+    table{width:100%; border-collapse:separate; border-spacing:0 10px; margin-top:8px}
+    th,td{padding:10px 12px; text-align:left}
+    thead th{font-family:'Cinzel',serif; font-weight:700; font-size:15px; color:#dcd6c7}
+    tbody tr{background:var(--card); border:1px solid #1f1f2c}
+    tbody tr td:first-child{border-top-left-radius:12px; border-bottom-left-radius:12px}
+    tbody tr td:last-child{border-top-right-radius:12px; border-bottom-right-radius:12px}
+
+    /* Editor de Micro/Nano */
+    .editor{display:grid; gap:12px; grid-template-columns:1fr; margin-top:8px}
+    .counter{font-size:.9rem; color:var(--muted)}
+    textarea{width:100%; min-height:84px; background:#0f0f18; color:var(--ink); border:1px solid #24243a; border-radius:12px; padding:10px; resize:vertical}
+    .copy{position:absolute; right:16px; top:16px}
+
+    footer{margin-top:40px; padding:24px; border-top:1px solid #232334; text-align:center; color:var(--muted)}
+    a{color:#c4b5fd; text-decoration:none}
+    a:hover{text-decoration:underline}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="hero">
+        <h1>Museu Interativo do Horror</h1>
+        <div class="tag">Terror • Mistério • Fantasia Obscura • Literatura & Cinema</div>
+        <div class="controls">
+          <button id="soundToggle" class="btn" aria-pressed="false">🔊 Ativar Sons</button>
+          <button id="caw" class="btn ghost">🪶 Corvo</button>
+          <button id="bell" class="btn ghost">🕯️ Sinos</button>
+          <button id="flashlight" class="btn ghost">🕯️ Lanterna</button>
+          <a class="btn" href="https://universoreallyme.com.br" target="_blank" rel="noopener">🌌 Mergulhe em universoreallyme.com.br</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Cena ilustrada -->
+    <section class="scene" aria-label="Praça noturna com lua, corvos e crânio">
+      <div class="moon" aria-hidden="true"></div>
+      <!-- Corvos (SVG silhueta) -->
+      <svg class="raven" viewBox="0 0 128 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#0f0f18" d="M6 50c8-8 24-12 42-10l10-6 10-10 13 1 14 5 19-4-7 10 10 8-9 1-7 6-6 3-20 2-21 3-22-1z"/><circle cx="83" cy="26" r="2" fill="#e9e4d7"/></svg>
+      <svg class="raven raven2" viewBox="0 0 128 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#11111c" d="M6 50c8-8 24-12 42-10l10-6 10-10 13 1 14 5 19-4-7 10 10 8-9 1-7 6-6 3-20 2-21 3-22-1z"/><circle cx="83" cy="26" r="2" fill="#e9e4d7"/></svg>
+      <!-- Crânio -->
+      <svg class="skull" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#d8d2c2" d="M64 10c-26 0-46 18-46 42 0 18 10 28 20 36 3 3 2 7 2 10v6h16v-8h16v8h16v-6c0-3-1-7 2-10 10-8 20-18 20-36 0-24-20-42-46-42z"/><circle cx="46" cy="64" r="10" fill="#0e0e16"/><circle cx="82" cy="64" r="10" fill="#0e0e16"/><rect x="58" y="88" width="12" height="8" rx="2" fill="#0e0e16"/></svg>
+      <!-- Vela -->
+      <svg class="candle" viewBox="0 0 64 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="20" y="40" width="24" height="70" rx="6" fill="#efe8d6"/><path d="M32 18c6 6 6 16 0 16s-12-10 0-16z" fill="#ffebb5"/><rect x="14" y="110" width="36" height="8" rx="4" fill="#b9b2a3"/></svg>
+    </section>
+
+    <!-- Hall das Sombras: filtros e itens -->
+    <section class="grid" style="margin-top:22px">
+      <article class="card">
+        <h3>Hall das Sombras</h3>
+        <p class="small">Explore ícones do horror clássico e contemporâneo. Filtre, leia micro/nano resenhas e deixe a sua. Quando somar 6 leituras, a <em>Galeria Oculta</em> abre.</p>
+        <div class="search" role="search">
+          <span>🔎</span>
+          <input id="q" placeholder="Buscar por título, autor, filme…" aria-label="Buscar" />
+        </div>
+        <div class="meter" title="Progresso de leituras"><div id="progress"></div></div>
+      </article>
+
+      <article class="card" style="grid-column:1/-1">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <h3>Acervo</h3>
+          <button id="shuffle" class="btn ghost copy">🔀 Surpreenda-me</button>
+        </div>
+        <div class="small">Clique em um item para ver sinopse e deixar sua #MicroResenhaBR ou #NanoResenhaBR.</div>
+        <table id="list" aria-label="Lista de obras"></table>
+      </article>
+
+      <article class="card" id="detail">
+        <h3>Detalhe & Resenhas</h3>
+        <div id="detailBody" class="small">Selecione uma obra no acervo para abrir esta seção.</div>
+      </article>
+
+      <article class="card" id="gallery">
+        <h3>Galeria Oculta</h3>
+        <p class="small" id="galleryText">Leia 6 obras para desbloquear segredos visuais, sons e easter eggs…</p>
+      </article>
+
+      <article class="card">
+        <h3>🚀 NOVO MOVIMENTO LITERÁRIO NA ÁREA!</h3>
+        <p class="small"><strong>#MicroResenhaBR</strong> (até 280 caracteres) e <strong>#NanoResenhaBR</strong> (até 100 caracteres) — crie sua dose concentrada de opinião literária. Acesse mais em <a href="https://universoreallyme.com.br" target="_blank" rel="noopener">universoreallyme.com.br</a>.</p>
+        <ul class="small">
+          <li>Micro: cite <em>título</em> e <em>autor</em>, use <strong>#MicroResenhaBR</strong>, destaque sua impressão dominante.</li>
+          <li>Nano: cite título/autor (abreviado), use <strong>#NanoResenhaBR</strong>, seja puro impacto.</li>
+        </ul>
+      </article>
+    </section>
+
+    <footer>
+      © <span id="year"></span> Universo Reallyme — Museu Interativo do Horror • Siga as sombras e participe do movimento.
+    </footer>
+  </div>
+
+  <script>
+    // Utilitários
+    const $ = s => document.querySelector(s);
+    const $$ = s => Array.from(document.querySelectorAll(s));
+    const clamp = (n,a,b)=> Math.max(a, Math.min(b,n));
+
+    // ===== SOM AMBIENTE =====
+    let audioCtx, masterGain, ambienceGain, on=false;
+    function ensureAudio(){
+      if(audioCtx) return;
+      audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+      masterGain = audioCtx.createGain(); masterGain.gain.value=0.8; masterGain.connect(audioCtx.destination);
+      ambienceGain = audioCtx.createGain(); ambienceGain.gain.value=0.0; ambienceGain.connect(masterGain);
+      // vento/névoa
+      const sz = 2 * audioCtx.sampleRate; const buf = audioCtx.createBuffer(1, sz, audioCtx.sampleRate);
+      const data = buf.getChannelData(0); for(let i=0;i<sz;i++){ data[i]=(Math.random()*2-1)*0.25; }
+      const src = audioCtx.createBufferSource(); src.buffer = buf; src.loop=true;
+      const lp = audioCtx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=700;
+      src.connect(lp); lp.connect(ambienceGain); src.start();
+    }
+    function toggleSound(){
+      ensureAudio(); on=!on;
+      const t = audioCtx.currentTime; ambienceGain.gain.cancelScheduledValues(t);
+      ambienceGain.gain.linearRampToValueAtTime(on?0.18:0.0, t+0.5);
+      $('#soundToggle').textContent = on? '🔇 Silenciar' : '🔊 Ativar Sons';
+      $('#soundToggle').setAttribute('aria-pressed', String(on));
+    }
+    function caw(){ // "corvo"
+      ensureAudio(); if(!on) toggleSound();
+      const now = audioCtx.currentTime; const o = audioCtx.createOscillator(); o.type='square'; o.frequency.value=180;
+      const bp = audioCtx.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=8; bp.frequency.value=900;
+      const g = audioCtx.createGain(); g.gain.value=0.0; g.gain.linearRampToValueAtTime(0.6, now+0.02); g.gain.exponentialRampToValueAtTime(0.05, now+0.18);
+      o.connect(bp); bp.connect(g); g.connect(masterGain); o.start(now); o.stop(now+0.22);
+    }
+    function bell(){ ensureAudio(); const now = audioCtx.currentTime; const o = audioCtx.createOscillator(); o.type='sine'; o.frequency.value=660; const g = audioCtx.createGain(); g.gain.value=0.0; g.gain.linearRampToValueAtTime(0.4, now+0.02); g.gain.exponentialRampToValueAtTime(0.0001, now+1.6); o.connect(g); g.connect(masterGain); o.start(now); o.stop(now+1.7); }
+
+    // Spotlight/Lanterna
+    let spotlight=null; function toggleFlashlight(){ if(spotlight){spotlight.remove(); spotlight=null; return;} spotlight=document.createElement('div'); spotlight.style.position='fixed'; spotlight.style.inset='0'; spotlight.style.pointerEvents='none'; spotlight.style.background='radial-gradient(200px 200px at var(--mx,50%) var(--my,50%), rgba(255,255,255,.1), rgba(0,0,0,.9) 60%)'; document.body.appendChild(spotlight); window.addEventListener('mousemove', e=>{ spotlight.style.setProperty('--mx', e.clientX+'px'); spotlight.style.setProperty('--my', e.clientY+'px'); }, {passive:true}); }
+
+    $('#soundToggle').addEventListener('click', toggleSound);
+    $('#caw').addEventListener('click', caw);
+    $('#bell').addEventListener('click', bell);
+    $('#flashlight').addEventListener('click', toggleFlashlight);
+
+    // ===== ACERVO =====
+    const WORKS = [
+      {type:'Livro', title:'O Corvo', author:'Edgar Allan Poe', year:1845, tags:['poema','gótico'], synopsis:'Um visitante noturno e um refrão inesquecível abrem um portal para o luto e a obsessão.', micro:'Poe nos faz ouvir o luto batendo à porta — e ele responde: “Nunca mais.” #MicroResenhaBR', nano:'Poe — O Corvo: luto que fala. #NanoResenhaBR'},
+      {type:'Livro', title:'Frankenstein', author:'Mary Shelley', year:1818, tags:['clássico','científico'], synopsis:'Ciência e culpa se enfrentam na tragédia do criador e da criatura.', micro:'Shelley ergue a ética da ciência sobre neve e remorso — humano demais. #MicroResenhaBR', nano:'Criador, criatura, culpa. #NanoResenhaBR'},
+      {type:'Livro', title:'Drácula', author:'Bram Stoker', year:1897, tags:['vampiro','vitoriano'], synopsis:'Cartas, diários e um conde: contágio, desejo e o medo que cruza oceanos.', micro:'O sexo do medo: Stoker destila contágio e sedução em páginas sangradas. #MicroResenhaBR', nano:'Sede antiga, mar novo. #NanoResenhaBR'},
+      {type:'Livro', title:'O Chamado de Cthulhu', author:'H. P. Lovecraft', year:1928, tags:['cósmico'], synopsis:'A verdade é uma maré antiga: quanto mais se sabe, menor nos tornamos.', micro:'Conhecimento como vertigem; cartografia do insignificante. #MicroResenhaBR', nano:'Oceano sobre nós. #NanoResenhaBR'},
+      {type:'Livro', title:'A Assombração da Casa da Colina', author:'Shirley Jackson', year:1959, tags:['assombração','psicológico'], synopsis:'Quatro visitantes, uma casa faminta e paredes que escutam.', micro:'Jackson prova: às vezes a casa somos nós. #MicroResenhaBR', nano:'A casa respira. #NanoResenhaBR'},
+      {type:'Livro', title:'Books of Blood', author:'Clive Barker', year:1984, tags:['corporal','dark fantasy'], synopsis:'Histórias onde a carne escreve o destino.', micro:'Barker: imaginação febril tatuada em pele viva. #MicroResenhaBR', nano:'Pele que narra. #NanoResenhaBR'},
+      {type:'Livro', title:'Uzumaki', author:'Junji Ito', year:1998, tags:['mangá','bizarro'], synopsis:'Uma cidade amaldiçoada pela espiral: forma vira destino.', micro:'Espirais sugam o cotidiano até restar puro delírio. #MicroResenhaBR', nano:'Vórtice cotidiano. #NanoResenhaBR'},
+      {type:'Livro', title:'It — A Coisa', author:'Stephen King', year:1986, tags:['monstro','subúrbio'], synopsis:'O medo veste mil formas e gosta de voltar a cada 27 anos.', micro:'King mapeia a infância com bússola de terror. #MicroResenhaBR', nano:'Infância rachada. #NanoResenhaBR'},
+      {type:'Filme', title:'O Exorcista', author:'William Friedkin', year:1973, tags:['posseção','clássico'], synopsis:'Uma batalha de fé e corpo que redefiniu o horror religioso.', micro:'Terror que cheira a incenso e suor; fé sob teste. #MicroResenhaBR', nano:'Credo em grito. #NanoResenhaBR'},
+      {type:'Filme', title:'Hereditário', author:'Ari Aster', year:2018, tags:['trágico','cult'], synopsis:'Família como tabuleiro para um ritual antigo.', micro:'Herança é destino: o luto encena o próprio demônio. #MicroResenhaBR', nano:'Sussurros de sangue. #NanoResenhaBR'},
+      {type:'Filme', title:'A Bruxa', author:'Robert Eggers', year:2015, tags:['folclore','puritano'], synopsis:'Cabra, floresta e culpa: a liberdade tem um preço.', micro:'Archaico e cruel: o medo fala arcaico. #MicroResenhaBR', nano:'Liberta-te, sussurra o bosque. #NanoResenhaBR'},
+      {type:'Filme', title:'Corra! (Get Out)', author:'Jordan Peele', year:2017, tags:['social','satírico'], synopsis:'Racismo como dispositivo de horror — cirúrgico e irônico.', micro:'A máscara do liberalismo cai: terror do cotidiano. #MicroResenhaBR', nano:'Hipnose social. #NanoResenhaBR'},
+      {type:'Filme', title:'O Labirinto do Fauno', author:'Guillermo del Toro', year:2006, tags:['fantasia sombria'], synopsis:'Ditadura, inocência e monstros — alguns de carne.', micro:'Fábula com farpas: o maravilhoso sangra. #MicroResenhaBR', nano:'Infância em ruínas. #NanoResenhaBR'}
+    ];
+
+    const listEl = $('#list');
+    function renderList(filter=''){
+      const rows = WORKS.filter(w => (w.title+' '+w.author+' '+w.type+' '+w.tags.join(' ')).toLowerCase().includes(filter.toLowerCase()))
+        .map((w,i)=>`<tr data-i="${i}" tabindex="0" role="button" aria-label="Abrir ${w.type} ${w.title}">
+          <td style="width:110px"><span class="tagpill">${w.type}</span></td>
+          <td><strong>${w.title}</strong><div class="small">${w.author} • ${w.year}</div></td>
+          <td class="small">${w.tags.map(t=>`<span class='tagpill'>#${t}</span>`).join(' ')}</td>
+        </tr>`).join('');
+      listEl.innerHTML = `<thead><tr><th>Tipo</th><th>Obra</th><th>Tags</th></tr></thead><tbody>${rows}</tbody>`;
+      $$('#list tbody tr').forEach(tr=>{
+        tr.addEventListener('click',()=> openDetail(+tr.dataset.i));
+        tr.addEventListener('keypress',e=>{ if(e.key==='Enter') openDetail(+tr.dataset.i);});
+      });
+    }
+
+    // progresso
+    const progress = new Set();
+    function updateProgress(){ $('#progress').style.width = Math.min(progress.size/6*100,100)+'%'; if(progress.size>=6) unlockGallery(); }
+
+    function openDetail(i){
+      const w = WORKS[i]; progress.add(w.title); updateProgress();
+      const b = document.createElement('div');
+      b.innerHTML = `
+        <div style="position:relative">
+          <button class="btn ghost copy" id="copyMicro">📋 Copiar Micro</button>
+          <h4 style="margin:0 0 6px; font-family:'Cinzel',serif">${w.title} <span class="small">— ${w.author} • ${w.year}</span></h4>
+          <p>${w.synopsis}</p>
+          <div class="editor">
+            <label><strong>Escreva sua MicroResenha</strong> <span class="counter small" id="mcnt"></span></label>
+            <textarea id="micro" maxlength="280" placeholder="Até 280 caracteres. Ex.: ${w.micro}"></textarea>
+            <label><strong>Escreva sua NanoResenha</strong> <span class="counter small" id="ncnt"></span></label>
+            <textarea id="nano" maxlength="100" placeholder="Até 100 caracteres. Ex.: ${w.nano}"></textarea>
+            <div style="display:flex; gap:8px; flex-wrap:wrap">
+              <button class="btn" id="template">🧪 Inserir modelo #MicroResenhaBR</button>
+              <button class="btn ghost" id="clear">🧹 Limpar</button>
+              <a class="btn" href="https://universoreallyme.com.br" target="_blank" rel="noopener">🌌 Conheça o Universo Reallyme</a>
+            </div>
+          </div>
+        </div>`;
+      const detail = $('#detailBody'); detail.innerHTML=''; detail.appendChild(b);
+      const micro = $('#micro'), nano = $('#nano');
+      const mcnt = $('#mcnt'), ncnt = $('#ncnt');
+      const upd = ()=>{ mcnt.textContent = `${micro.value.length}/280`; ncnt.textContent = `${nano.value.length}/100`; };
+      micro.addEventListener('input', upd); nano.addEventListener('input', upd); upd();
+      $('#template').addEventListener('click', ()=>{
+        micro.value = `${w.title}, ${w.author}: ${w.synopsis} #MicroResenhaBR`; nano.value = `${w.title} — essência: ${w.tags[0]||'medo'}. #NanoResenhaBR`; upd();
+      });
+      $('#clear').addEventListener('click', ()=>{ micro.value=''; nano.value=''; upd(); });
+      $('#copyMicro').addEventListener('click', ()=>{
+        const text = micro.value.trim()|| w.micro; navigator.clipboard.writeText(text).then(()=> toast('Micro copiada!')); });
+    }
+
+    function unlockGallery(){
+      const g = $('#galleryText');
+      g.innerHTML = `🎉 <strong>Galeria Oculta Aberta!</strong> Você liberou arte dinâmica e um segredo sonoro. Passe o cursor na cena inicial e clique em 🪶 Corvo para ouvir respostas.`;
+      bell();
+    }
+
+    // Busca e shuffle
+    $('#q').addEventListener('input', e=> renderList(e.target.value));
+    $('#shuffle').addEventListener('click', ()=>{ WORKS.sort(()=>Math.random()-.5); renderList($('#q').value||''); toast('Acervo embaralhado.');});
+
+    // Toast simples
+    function toast(msg){ const t = document.createElement('div'); t.textContent = msg; t.style.position='fixed'; t.style.left='50%'; t.style.top='20px'; t.style.transform='translateX(-50%)'; t.style.background='#11111b'; t.style.border='1px solid #2a2a3a'; t.style.padding='8px 12px'; t.style.borderRadius='12px'; t.style.boxShadow='0 10px 20px rgba(0,0,0,.35)'; document.body.appendChild(t); setTimeout(()=> t.remove(), 1400); }
+
+    // Inicialização
+    renderList(); updateProgress(); $('#year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
